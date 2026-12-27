@@ -43,6 +43,21 @@ first5Fibonacci[orNil: ..<42]  = [7, 7, 7] // [9, 5, 3, 5]
 
 
 
+## `collection[orThrows:]` ##
+
+With Swift 5.5 or later, use `try` to distinguish a stored `nil` from an index outside the collection.
+
+```swift
+let names: [String?] = ["Ada", nil]
+do {
+    let name = try names[orThrows: 1] // nil
+    _ = try names[orThrows: 2]        // throws CollectionAccessError.indexOutOfBounds
+} catch {
+    print(error)
+}
+```
+
+
 ## `collection[clamping:]` ##
 
 This subscript fails gracefully on invalid input by returning or mutating the closest valid element (or, with empty collections, returning `nil` or refusing to mutate). With valid input, it behaves precisely like Swift's builtin subscripts!

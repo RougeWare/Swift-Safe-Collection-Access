@@ -15,6 +15,24 @@ final class SafeCollectionAccessTests: XCTestCase {
     
     // MARK: - [orNil:]
     
+    func testSubscript_orThrows() throws {
+        #if compiler(>=5.5)
+        let slice = [10, 20, 30].dropFirst()
+        XCTAssertEqual(try slice[orThrows: 1], 20)
+        XCTAssertEqual(try slice[orThrows: 2], 30)
+        for index in [0, slice.endIndex] {
+            XCTAssertThrowsError(try slice[orThrows: index]) { error in
+                XCTAssertEqual(error as? CollectionAccessError, .indexOutOfBounds)
+            }
+        }
+
+        let values: [Int?] = [nil]
+        XCTAssertNil(try values[orThrows: 0])
+        XCTAssertThrowsError(try [Int]()[orThrows: 0])
+        #endif
+    }
+
+
     func testSubscript_orNil() {
         
         // MARK: Access
@@ -400,6 +418,7 @@ final class SafeCollectionAccessTests: XCTestCase {
     
     
     static var allTests = [
+        ("testSubscript_orThrows", testSubscript_orThrows),
         ("testSubscript_orNil", testSubscript_orNil),
         ("testSubscript_clamping_multiElementArrays", testSubscript_clamping_multiElementArrays),
         ("testSubscript_clamping_singleElementArrays", testSubscript_clamping_singleElementArrays),
