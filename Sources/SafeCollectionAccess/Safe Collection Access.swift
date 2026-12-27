@@ -39,6 +39,35 @@ public extension RandomAccessCollection {
 
 
 
+// MARK: - `[orThrows: ]`
+
+#if compiler(>=5.5)
+/// Errors from checked collection access.
+public enum CollectionAccessError: Error {
+    /// The requested index does not identify an element in the collection.
+    case indexOutOfBounds
+}
+
+public extension RandomAccessCollection {
+
+    /// Retrieves an element, preserving a stored `nil` if the element type is optional.
+    ///
+    /// - Parameter index: The index of the element to retrieve
+    /// - Throws: `CollectionAccessError.indexOutOfBounds` if the index is outside this collection
+    @inlinable
+    subscript(orThrows index: Index) -> Element {
+        get throws {
+            guard contains(index: index) else {
+                throw CollectionAccessError.indexOutOfBounds
+            }
+            return self[index]
+        }
+    }
+}
+#endif
+
+
+
 // MARK: - `[orNil: ]`
 
 public extension RandomAccessCollection {
